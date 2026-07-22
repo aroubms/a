@@ -12,6 +12,7 @@ import { Badge } from "@/components/ui/badge";
 import { Reveal } from "@/components/motion/reveal";
 import { Gallery } from "./gallery";
 import { Flipbook } from "@/components/showcase/flipbook";
+import { ReportCover } from "@/components/showcase/report-cover";
 import { LogoShowcase } from "@/components/showcase/logo-showcase";
 import { TiltFloat } from "@/components/showcase/tilt-float";
 
@@ -210,9 +211,23 @@ function KeyVisual({ project }: { project: Project }) {
       .filter((p) => !p.src.startsWith("monogram:"))
       .filter((p) => (seen.has(p.src) ? false : (seen.add(p.src), true)));
     const portrait = project.slug === "monthly-newsletter";
+    const variant = portrait ? "portrait" : "landscape";
     return (
       <div className="rounded-4xl border border-line bg-gradient-to-b from-ink-800/60 to-ink-900 p-6 shadow-card md:p-12">
-        <Flipbook pages={pages} label={project.projectType} variant={portrait ? "portrait" : "landscape"} />
+        <Flipbook
+          pages={pages}
+          label={project.projectType}
+          variant={variant}
+          coverNode={
+            <ReportCover
+              title={project.title}
+              titleEn={project.titleEn}
+              client={project.client.split("—")[0].trim()}
+              year={project.year}
+              variant={variant}
+            />
+          }
+        />
       </div>
     );
   }

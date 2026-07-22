@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { motion, useReducedMotion } from "framer-motion";
 import { ChevronLeft, ChevronRight, BookOpen } from "lucide-react";
 import type { GalleryItem } from "@/lib/content";
@@ -8,30 +8,40 @@ import { SmartImage } from "@/components/brand/smart-image";
 import { TiltFloat } from "./tilt-float";
 import { cn } from "@/lib/utils";
 
+type Slide = { kind: "node"; node: ReactNode } | { kind: "img"; src: string; alt: string };
+
 /**
- * A 3D page-turning book. "Pages" are single-sided; turning a page rotates it
- * around the spine (right side, RTL) and reveals the next page beneath.
- * With a single page it degrades to a floating 3D document.
+ * A 3D page-turning book. Turning a page rotates it around the spine (right
+ * side, RTL) and reveals the next page beneath. An optional designed cover is
+ * rendered as the first page, so even single-image documents become a real,
+ * flippable book (designed cover → content spread).
  */
 export function Flipbook({
   pages,
   label,
   variant = "landscape",
+  coverNode,
 }: {
   pages: GalleryItem[];
   label?: string;
   variant?: "landscape" | "portrait";
+  coverNode?: ReactNode;
 }) {
   const reduce = useReducedMotion();
   const [page, setPage] = useState(0); // number of pages turned
-  const total = pages.length;
+
+  const slides: Slide[] = [
+    ...(coverNode ? [{ kind: "node", node: coverNode } as Slide] : []),
+    ...pages.map((p) => ({ kind: "img", src: p.src, alt: p.alt } as Slide)),
+  ];
+  const total = slides.length;
   const canFlip = total > 1;
 
-  // gentle first-load hint
+  // gentle first-load hint (peek the cover open)
   useEffect(() => {
     if (!canFlip || reduce) return;
-    const t = setTimeout(() => setPage((p) => (p === 0 ? 1 : p)), 900);
-    const t2 = setTimeout(() => setPage((p) => (p === 1 ? 0 : p)), 1700);
+    const t = setTimeout(() => setPage((p) => (p === 0 ? 1 : p)), 1000);
+    const t2 = setTimeout(() => setPage((p) => (p === 1 ? 0 : p)), 1900);
     return () => {
       clearTimeout(t);
       clearTimeout(t2);
@@ -53,25 +63,23 @@ export function Flipbook({
           {/* base shadow */}
           <div className="absolute inset-x-8 bottom-[-24px] h-10 rounded-[50%] bg-black/60 blur-2xl" />
 
-          {pages.map((pg, i) => {
+          {slides.map((sl, i) => {
             const turned = i < page;
             return (
               <motion.div
-                key={pg.src + i}
-                className="absolute inset-0 origin-right overflow-hidden rounded-l-xl rounded-r-2xl border border-line bg-white shadow-card [backface-visibility:hidden]"
+                key={i}
+                className="absolute inset-0 origin-right overflow-hidden rounded-l-xl rounded-r-2xl border border-line shadow-card [backface-visibility:hidden]"
                 style={{ zIndex: turned ? i : total - i, transformOrigin: "right center" }}
                 initial={false}
                 animate={{ rotateY: turned ? -178 : 0 }}
                 transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] }}
               >
                 <div className="relative h-full w-full bg-[#f6f7fb]">
-                  <SmartImage
-                    src={pg.src}
-                    alt={pg.alt}
-                    fill
-                    sizes="(max-width: 768px) 100vw, 720px"
-                    className="object-contain"
-                  />
+                  {sl.kind === "node" ? (
+                    sl.node
+                  ) : (
+                    <SmartImage src={sl.src} alt={sl.alt} fill sizes="(max-width: 768px) 100vw, 720px" className="object-contain" />
+                  )}
                   {/* spine shading */}
                   <div className="pointer-events-none absolute inset-y-0 right-0 w-16 bg-gradient-to-l from-black/12 to-transparent" />
                   {/* page sheen */}
@@ -89,9 +97,7 @@ export function Flipbook({
             onClick={next}
             disabled={page >= total - 1}
             aria-label="الصفحة التالية"
-            className={cn(
-              "grid h-11 w-11 place-items-center rounded-full border border-line-strong bg-white/[0.04] text-fg transition-all hover:bg-brand hover:text-ink-950 disabled:opacity-30 disabled:hover:bg-white/[0.04] disabled:hover:text-fg"
-            )}
+            className="grid h-11 w-11 place-items-center rounded-full border border-line-strong bg-white/[0.04] text-fg transition-all hover:bg-brand hover:text-ink-950 disabled:opacity-30 disabled:hover:bg-white/[0.04] disabled:hover:text-fg"
           >
             <ChevronRight size={20} />
           </button>
@@ -113,7 +119,7 @@ export function Flipbook({
           </button>
         </div>
       )}
-      {canFlip && <p className="mt-3 text-xs text-muted-soft">اسحب الصفحات أو استخدم الأسهم لتصفّح {label ?? "المستند"}</p>}
+      {canFlip && <p className="mt-3 text-xs text-muted-soft">اقلب الصفحات باستخدام الأسهم لتصفّح {label ?? "المستند"}</p>}
     </div>
   );
 }

@@ -45,8 +45,14 @@ export const metadata: Metadata = {
     title: `${hero.name} — ${hero.role}`,
     description: hero.tagline,
     siteName: hero.name,
+    images: [{ url: "/og/og.png", width: 1200, height: 630, alt: `${hero.name} — ${hero.role}` }],
   },
-  twitter: { card: "summary_large_image", title: `${hero.name} — ${hero.role}`, description: hero.tagline },
+  twitter: {
+    card: "summary_large_image",
+    title: `${hero.name} — ${hero.role}`,
+    description: hero.tagline,
+    images: ["/og/og.png"],
+  },
   robots: { index: true, follow: true },
   alternates: { canonical: "/" },
 };
