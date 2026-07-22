@@ -1,0 +1,126 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    color-scheme: dark;
+  }
+
+  * {
+    @apply border-line;
+  }
+
+  html {
+    scroll-behavior: smooth;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.001ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.001ms !important;
+    }
+  }
+
+  body {
+    @apply bg-ink-950 text-fg font-sans antialiased;
+    text-rendering: optimizeLegibility;
+    overflow-x: hidden;
+  }
+
+  ::selection {
+    background: rgba(55, 214, 195, 0.25);
+    color: #fff;
+  }
+
+  /* Latin numerals / english inside RTL flow */
+  .latin {
+    font-family: var(--font-montserrat), system-ui, sans-serif;
+    direction: ltr;
+    unicode-bidi: isolate;
+  }
+
+  h1, h2, h3, h4 {
+    text-wrap: balance;
+  }
+}
+
+@layer components {
+  .section {
+    @apply relative py-24 md:py-32;
+  }
+
+  .eyebrow {
+    @apply inline-flex items-center gap-2 text-xs font-medium tracking-wide text-brand-200;
+  }
+
+  .heading-xl {
+    @apply text-4xl font-bold leading-[1.1] sm:text-5xl md:text-6xl;
+  }
+
+  .heading-lg {
+    @apply text-3xl font-bold leading-tight sm:text-4xl md:text-5xl;
+  }
+
+  .text-lead {
+    @apply text-lg leading-relaxed text-muted md:text-xl;
+  }
+
+  .glass {
+    @apply border border-line bg-white/[0.03] backdrop-blur-xl;
+  }
+
+  .card-surface {
+    @apply rounded-4xl border border-line bg-gradient-to-b from-white/[0.05] to-white/[0.01] shadow-card;
+  }
+
+  .glow-divider {
+    height: 1px;
+    background: linear-gradient(
+      90deg,
+      transparent,
+      rgba(55, 214, 195, 0.4),
+      rgba(74, 125, 255, 0.3),
+      transparent
+    );
+  }
+
+  /* animated background grid */
+  .bg-grid {
+    background-image:
+      linear-gradient(rgba(255, 255, 255, 0.035) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255, 255, 255, 0.035) 1px, transparent 1px);
+    background-size: 64px 64px;
+    mask-image: radial-gradient(80% 60% at 50% 30%, #000 0%, transparent 85%);
+    -webkit-mask-image: radial-gradient(80% 60% at 50% 30%, #000 0%, transparent 85%);
+  }
+
+  .text-gradient {
+    @apply bg-brand-gradient bg-clip-text text-transparent;
+    background-size: 200% auto;
+  }
+}
+
+/* thin custom scrollbar */
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+::-webkit-scrollbar-track {
+  background: #05060a;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.12);
+  border-radius: 999px;
+  border: 2px solid #05060a;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(55, 214, 195, 0.4);
+}
